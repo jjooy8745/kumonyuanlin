@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>4A 109a Completing Words 1</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    display: flex;
+    justify-content: center;
+  }
+  .worksheet {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    border: 3px solid #e09f7d;
+    border-radius: 20px;
+    padding: 20px 24px 28px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px dashed #f0d5c5;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: #a3b18a;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .sub-badge {
+    background: #f4d58d;
+    color: #5c4718;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 6px 16px;
+    border-radius: 999px;
+  }
+  .instruction {
+    font-size: 1.05rem;
+    color: #555;
+    margin-top: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .btn-check {
+    background: #3a86ff;
+    color: #fff;
+  }
+  .btn-reset {
+    background: #e9ecef;
+    color: #495057;
+  }
+  .word-bank-wrapper {
+    background: #f8ede3;
+    border: 2px dashed #d4a373;
+    border-radius: 24px;
+    padding: 16px;
+    margin: 0 auto 24px;
+    max-width: 520px;
+    text-align: center;
+  }
+  .word-bank-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #8d6e63;
+    margin-bottom: 10px;
+  }
+  .word-bank {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .tile {
+    width: 84px;
+    height: 64px;
+    background: #fff;
+    border: 3px solid #6c757d;
+    border-radius: 14px;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #212529;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #adb5bd;
+    transition: all 0.15s;
+  }
+  .tile.selected {
+    border-color: #ff9f1c;
+    background: #fff8eb;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 0 #ff9f1c;
+  }
+  .tile.used {
+    opacity: 0.35;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    background: #fcfcfc;
+    border: 2px solid #e9ecef;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: relative;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .card.correct {
+    border-color: #2ec4b6;
+    background: #f0fdfb;
+  }
+  .card.wrong {
+    border-color: #e71d36;
+    background: #fff5f6;
+  }
+  .pic-box {
+    width: 110px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #eee;
+    flex-shrink: 0;
+  }
+  .word-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-grow: 1;
+    justify-content: center;
+  }
+  .slot {
+    width: 92px;
+    height: 68px;
+    border: 3px dashed #adb5bd;
+    border-radius: 14px;
+    background: #fff;
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: #2b2d42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: #3a86ff;
+    background: #eef5ff;
+  }
+  .ending {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #495057;
+    letter-spacing: 1px;
+  }
+  .speak-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: #ffd166;
+    color: #5c4718;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 0 #e0b145;
+  }
+  .speak-btn:active {
+    transform: scale(0.92);
+  }
+  .status-banner {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 14px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: none;
+  }
+  .status-banner.show {
+    display: block;
+  }
+  .status-banner.pass {
+    background: #d8f3dc;
+    color: #1b4332;
+  }
+  .status-banner.retry {
+    background: #ffe5ec;
+    color: #800f2f;
+  }
+</style>
+</head>
+<body>
+
+<div class="worksheet">
+  <div class="header">
+    <div class="title-group">
+      <span class="badge">4A 109a</span>
+      <span class="sub-badge">Completing Words 1</span>
+      <div class="instruction">點選字首卡片放入空格，再按喇叭聽發音！（點已填入的空格可退回）</div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-check" onclick="checkAnswers()">批改答案</button>
+      <button class="btn btn-reset" onclick="resetQuiz()">重新開始</button>
+    </div>
+  </div>
+
+  <div class="word-bank-wrapper">
+    <div class="word-bank-label">請先點選一張字首卡片，再點題目空格</div>
+    <div class="word-bank" id="wordBank"></div>
+  </div>
+
+  <div class="grid" id="quizGrid"></div>
+
+  <div class="status-banner" id="statusBanner"></div>
+</div>
+
+<script>
+const tilesData = [
+  { id: 't1', text: 'ba' },
+  { id: 't2', text: 'ca' },
+  { id: 't3', text: 'bo' },
+  { id: 't4', text: 'ca' }
+];
+
+const questionsData = [
+  {
+    id: 'q1',
+    answer: 'bo',
+    ending: 'x',
+    word: 'box',
+    svg: `<svg viewBox="0 0 120 120" width="90" height="90">
+      <polygon points="25,45 65,30 100,45 60,60" fill="#8ac926" stroke="#2b2d42" stroke-width="3"/>
+      <polygon points="25,45 60,60 60,98 25,82" fill="#6a994e" stroke="#2b2d42" stroke-width="3"/>
+      <polygon points="60,60 100,45 100,82 60,98" fill="#52b788" stroke="#2b2d42" stroke-width="3"/>
+      <polygon points="25,45 65,30 62,18 22,33" fill="#a7c957" stroke="#2b2d42" stroke-width="3"/>
+    </svg>`
+  },
+  {
+    id: 'q2',
+    answer: 'ba',
+    ending: 'g',
+    word: 'bag',
+    svg: `<svg viewBox="0 0 120 120" width="90" height="90">
+      <path d="M42,42 C42,20 78,20 78,42" fill="none" stroke="#4a403a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M28,44 L92,44 L98,96 C98,102 92,106 86,106 L34,106 C28,106 22,102 22,96 Z" fill="#9c8978" stroke="#2b2d42" stroke-width="3"/>
+      <path d="M28,44 Q60,58 92,44" fill="none" stroke="#2b2d42" stroke-width="3"/>
+      <circle cx="60" cy="54" r="4" fill="#ffd166" stroke="#2b2d42" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'q3',
+    answer: 'ca',
+    ending: 'p',
+    word: 'cap',
+    svg: `<svg viewBox="0 0 120 120" width="90" height="90">
+      <path d="M35,68 C35,38 95,38 95,68 L95,78 L35,78 Z" fill="#3f51b5" stroke="#2b2d42" stroke-width="3"/>
+      <path d="M35,74 C15,76 12,88 30,90 C50,92 68,84 72,78 Z" fill="#283593" stroke="#2b2d42" stroke-width="3"/>
+      <circle cx="66" cy="43" r="4" fill="#283593" stroke="#2b2d42" stroke-width="2"/>
+    </svg>`
+  },
+  {
+    id: 'q4',
+    answer: 'ca',
+    ending: 't',
+    word: 'cat',
+    svg: `<svg viewBox="0 0 120 120" width="90" height="90">
+      <path d="M82,92 C98,92 102,78 92,76" fill="none" stroke="#d48c2a" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="60" cy="78" rx="22" ry="26" fill="#e09f3e" stroke="#2b2d42" stroke-width="3"/>
+      <polygon points="40,42 36,20 54,34" fill="#e09f3e" stroke="#2b2d42" stroke-width="3"/>
+      <polygon points="80,42 84,20 66,34" fill="#e09f3e" stroke="#2b2d42" stroke-width="3"/>
+      <circle cx="60" cy="46" r="20" fill="#e09f3e" stroke="#2b2d42" stroke-width="3"/>
+      <circle cx="53" cy="43" r="2.5" fill="#2b2d42"/>
+      <circle cx="67" cy="43" r="2.5" fill="#2b2d42"/>
+      <polygon points="57,49 63,49 60,52" fill="#e76f51"/>
+      <path d="M54,55 Q60,59 66,55" fill="none" stroke="#2b2d42" stroke-width="2"/>
+    </svg>`
+  }
+];
+
+let selectedTileId = null;
+let placements = {}; // qId -> tileId
+
+function speakWord(word) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = 'en-US';
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+function render() {
+  const bankEl = document.getElementById('wordBank');
+  bankEl.innerHTML = '';
+  const usedTileIds = new Set(Object.values(placements));
+
+  tilesData.forEach(tile => {
+    const div = document.createElement('div');
+    div.className = 'tile';
+    if (selectedTileId === tile.id) div.classList.add('selected');
+    if (usedTileIds.has(tile.id)) div.classList.add('used');
+    div.textContent = tile.text;
+    div.onclick = () => {
+      if (usedTileIds.has(tile.id)) return;
+      selectedTileId = (selectedTileId === tile.id) ? null : tile.id;
+      speakWord(tile.text);
+      render();
+    };
+    bankEl.appendChild(div);
+  });
+
+  const gridEl = document.getElementById('quizGrid');
+  gridEl.innerHTML = '';
+
+  questionsData.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + q.id;
+
+    const placedTileId = placements[q.id];
+    const placedTile = tilesData.find(t => t.id === placedTileId);
+
+    card.innerHTML = `
+      <div class="pic-box">${q.svg}</div>
+      <div class="word-area">
+        <div class="slot ${placedTile ? 'filled' : ''}" onclick="handleSlotClick('${q.id}')">
+          ${placedTile ? placedTile.text : ''}
+        </div>
+        <div class="ending">${q.ending}</div>
+      </div>
+      <button class="speak-btn" title="聽發音" onclick="speakWord('${q.word}')">🔊</button>
+    `;
+    gridEl.appendChild(card);
+  });
+}
+
+function handleSlotClick(qId) {
+  clearFeedback();
+  if (selectedTileId) {
+    placements[qId] = selectedTileId;
+    selectedTileId = null;
+    const q = questionsData.find(item => item.id === qId);
+    const tile = tilesData.find(t => t.id === placements[qId]);
+    if (tile && tile.text === q.answer) {
+      speakWord(q.word);
+    }
+    render();
+  } else if (placements[qId]) {
+    delete placements[qId];
+    render();
+  }
+}
+
+function clearFeedback() {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('correct', 'wrong'));
+  const banner = document.getElementById('statusBanner');
+  banner.className = 'status-banner';
+  banner.textContent = '';
+}
+
+function checkAnswers() {
+  let correctCount = 0;
+  questionsData.forEach(q => {
+    const card = document.getElementById('card-' + q.id);
+    const tile = tilesData.find(t => t.id === placements[q.id]);
+    if (tile && tile.text === q.answer) {
+      card.classList.add('correct');
+      card.classList.remove('wrong');
+      correctCount++;
+    } else {
+      card.classList.add('wrong');
+      card.classList.remove('correct');
+    }
+  });
+
+  const banner = document.getElementById('statusBanner');
+  if (correctCount === questionsData.length) {
+    banner.className = 'status-banner show pass';
+    banner.textContent = '🎉 太棒了！全部答對（4 / 4 題）：box、bag、cap、cat！';
+    speakWord('Great job! Box, bag, cap, cat.');
+  } else {
+    banner.className = 'status-banner show retry';
+    banner.textContent = `答對 ${correctCount} / 4 題，點選紅色框框可以把卡片退回再試一次喔！`;
+  }
+}
+
+function resetQuiz() {
+  selectedTileId = null;
+  placements = {};
+  clearFeedback();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
